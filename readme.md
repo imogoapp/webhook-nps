@@ -1,8 +1,6 @@
 # NPS quadraimob
-
 ## **Visão Geral**
 Este caso de uso descreve a integração do portal de vendas com o sistema de NPS da quadraimob.
-
 ```mermaid
 sequenceDiagram
     participant G as Gerenciador Portal
@@ -22,7 +20,6 @@ sequenceDiagram
     N->>C: 7. Envia pesquisa NPS por e-mail/SMS/WhatsApp
     C-->>N: 8. Cliente responde pesquisa
 ```
-
 ## **Atores**
 | Ator | Descrição | Responsabilidade |
 |------|-----------|------------------|
@@ -30,56 +27,67 @@ sequenceDiagram
 | **Sistema de Webhook** | Serviço de eventos | Disparar payload para endpoints configurados |
 | **Sistema de NPS** | Sistema de Net Promoter Score | Gerenciar envio de pesquisas de satisfação |
 | **Cliente/Comprador** | Adquirente do imóvel | Receber e responder à pesquisa NPS |
-
-
-### **Disparo do Webhook**
-**Endpoint do Webhook:** `POST {host}/webhook`
+### **Disparo do Webhook (api)**
+**Endpoint do Webhook (api):** `POST {host}/api/v1/contacts`
 
 **Headers:**
 ```http
 Content-Type: application/json
 X-API-Key: API_KEY
 ```
-
 **Payload Completo:**
 ```json
 {
-    "id_venda": 6010,
-    "status": "processo_finalizado",
-    "data_criacao": "2026-02-03T10:30:00Z",
-    "data_atualizacao": "2026-02-03T12:45:00Z",
-    "dados_empreendimento": {
-        "nome": "UNION 511",
-        "endereco": "CRNW 511 - BLOCO A LOTE 01 - NOROESTE",
-        "unidade": "1234",
-        "bloco": "Bloco B",
-        "vagas": ["157R"]        
-    },
-    "dados_cliente": {
-        "nome": "HERMINIO DE SOUSA JUNIOR",
-        "sexo": "MASCULINO",
-        "data_de_nascimento": "1985-08-20",
-        "email": "HERMSOU3SA@TESTE.COM ",
-        "telefone": "61 9 9999-9999",
-        "estado_civil": "CASADO(A)",
-        "conjuge": {
-            "nome": "MONICA CRISTINA ALTAF JULIEN DE SOUSA",
-            "sexo": "FEMININO",
-            "data_de_nascimento": "1985-08-20",
-            "email": "MCJ3ULIEN@TESTE.COM",
-            "telefone": "61 9 9999-9999"
-        }
-    }
+  "fieldValues": {
+    "email": "imogo@imogo.com.br",
+    "nome": "Josué Juca Nonato",
+    "id_venda": "venda-teste",
+    "status": "Finalizada",
+    "data_criacao": "15/06/2026",
+    "data_atualizacao": "15/06/2026",
+    "dados_empreendimento_nome": "Empreendimento X",
+    "dados_empreendimento_unidade": "Unidade 101",
+    "sexo": "Masculino",
+    "telefone": "5511999999999",
+  },
+  "tags": [
+    "portal"
+  ]
 }
 ```
-
 ## **Exemplo de Resposta do Webhook**
 ```json
 {
-  "status": "received",
-  "mensagem": "Webhook processado com sucesso",
-  "event_id": "evt_20260203_6010",
-  "processado_em": "2026-02-03T12:45:05.123Z"
+  "id": "string",
+  "fieldValues": {
+    "email": "imogo@imogo.com.br",
+    "nome": "Josué Juca Nonato",
+    "id_venda": "venda-teste",
+    "status": "Finalizada",
+    "data_criacao": "15/06/2026",
+    "data_atualizacao": "15/06/2026",
+    "dados_empreendimento_nome": "Empreendimento X",
+    "dados_empreendimento_unidade": "Unidade 101",
+    "sexo": "Masculino",
+    "telefone": "5511999999999",
+  },
+  "tags": [
+    "portal"
+  ],
+  "createdAt": "2026-06-18T12:47:15.837Z",
+  "updatedAt": "2026-06-18T12:47:15.837Z"
 }
 ```
 
+---
+
+## **Códigos de Resposta HTTP**
+
+| Código | Status | Descrição |
+|--------|--------|-----------|
+| `201` | Created | Contato criado com sucesso |
+| `401` | Unauthorized | Autenticação inválida ou ausente |
+| `409` | Conflict | Contato já existe (chave única) |
+| `422` | Unprocessable Entity | Campos obrigatórios faltando |
+| `500` | Internal Server Error | Erro desconhecido |
+| `502` | Bad Gateway | Bad gateway |
